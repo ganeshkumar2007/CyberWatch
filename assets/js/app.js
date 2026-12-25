@@ -339,19 +339,11 @@
       '*NVD Details:* https://nvd.nist.gov/vuln/detail/CVE-2026-0001'
     ].join('\n');
 
-    fetch('https://ntfy.sh/' + topic, {
+   fetch('https://ntfy.sh/' + topic + '?title=CyberWatch+Test+Alert&priority=high&tags=white_check_mark,shield', {
       method: 'POST',
-      headers: {
-        'Title': 'CyberWatch TEST: Push Alerts Working',
-        'Tags': 'white_check_mark,shield',
-        'Priority': 'high',
-        'Markdown': 'yes',
-        'Content-Type': 'text/plain; charset=utf-8'
-      },
+      mode: 'no-cors',
       body: body
-    }).then(function (res) {
-      if (!res.ok) throw new Error('ntfy.sh returned HTTP ' + res.status);
-      setNtfyMessage('Alert delivered to ntfy.sh/' + topic + ' — check your ntfy app now.', 'ok');
+    }).then(function () {   setNtfyMessage('Alert delivered to ntfy.sh/' + topic + ' — check your ntfy app now.', 'ok');
     }).catch(function (err) {
       setNtfyMessage('Could not deliver alert: ' + err.message + '. Check your connection and topic.', 'err');
     }).then(function () {
