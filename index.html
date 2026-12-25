@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070b14">
+  <meta name="description" content="CyberWatch — 24/7 automated CISA KEV threat intelligence radar with live SOC dashboard, offline PWA mode, and instant ntfy.sh push alerts.">
+  <title>CyberWatch — 24/7 Cybersecurity &amp; Threat Radar</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="assets/icons/icon.svg">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <div class="grid-backdrop" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html" aria-label="CyberWatch home">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="24" cy="24" r="20" stroke="currentColor" stroke-opacity=".35" stroke-width="2"/>
+            <circle cx="24" cy="24" r="13" stroke="currentColor" stroke-opacity=".55" stroke-width="1.5"/>
+            <circle cx="24" cy="24" r="6" stroke="currentColor" stroke-opacity=".8" stroke-width="1.5"/>
+            <path d="M24 24L38 12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="24" cy="24" r="2.5" fill="currentColor"/>
+            <circle cx="33" cy="17" r="2.5" fill="#ff4d6d"/>
+          </svg>
+        </span>
+        <span class="brand-copy">
+          <span class="brand-name">CYBER<span>WATCH</span></span>
+          <span class="brand-sub">24/7 Threat Intelligence Radar</span>
+        </span>
+      </a>
+
+      <div class="topbar-actions">
+        <a class="top-link" href="#threat-feed">Threat Feed</a>
+        <a class="top-link" href="#ntfy-panel">Alert Test</a>
+        <div id="connection-status" class="status-badge status-online" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="connection-label">Online</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-main">
+        <p class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span> LIVE FEED &middot; CISA KNOWN EXPLOITED VULNERABILITIES</p>
+        <h1 id="hero-title">Threat Operations Center</h1>
+        <p class="hero-desc">Continuous monitoring of actively exploited vulnerabilities, automated 6-hour cloud scans, and instant mobile push alerts &mdash; even when this device is powered off.</p>
+        <div class="meta-chips">
+          <span class="chip">Catalog <strong id="meta-catalog">--</strong></span>
+          <span class="chip">Source: <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" target="_blank" rel="noopener noreferrer">CISA KEV</a></span>
+          <span class="chip" id="meta-cache">Live data</span>
+        </div>
+      </div>
+      <div class="hero-radar" aria-hidden="true">
+        <div class="radar-ring radar-ring-1"></div>
+        <div class="radar-ring radar-ring-2"></div>
+        <div class="radar-ring radar-ring-3"></div>
+        <div class="radar-sweep"></div>
+        <span class="radar-blip blip-1"></span>
+        <span class="radar-blip blip-2"></span>
+        <span class="radar-blip blip-3"></span>
+      </div>
+    </section>
+
+    <section class="kpi-grid" aria-label="Key threat metrics">
+      <article class="kpi-card kpi-cyan">
+        <div class="kpi-top"><span class="kpi-label">Total Tracked CVEs</span><span class="kpi-glyph" aria-hidden="true">&#9678;</span></div>
+        <p class="kpi-value" id="kpi-total">--</p>
+        <p class="kpi-foot">Actively exploited in the wild</p>
+      </article>
+      <article class="kpi-card kpi-amber">
+        <div class="kpi-top"><span class="kpi-label">Added in Last 30 Days</span><span class="kpi-glyph" aria-hidden="true">&#9889;</span></div>
+        <p class="kpi-value" id="kpi-recent">--</p>
+        <p class="kpi-foot">Newly cataloged threats</p>
+      </article>
+      <article class="kpi-card kpi-red">
+        <div class="kpi-top"><span class="kpi-label">Ransomware-Linked</span><span class="kpi-glyph" aria-hidden="true">&#9888;</span></div>
+        <p class="kpi-value" id="kpi-ransomware">--</p>
+        <p class="kpi-foot">Known ransomware campaign use</p>
+      </article>
+      <article class="kpi-card kpi-green">
+        <div class="kpi-top"><span class="kpi-label">Last Automated Scan</span><span class="kpi-glyph" aria-hidden="true">&#9211;</span></div>
+        <p class="kpi-value kpi-time" id="kpi-scan">--</p>
+        <p class="kpi-foot" id="kpi-scan-relative">GitHub Actions &middot; every 6 hours</p>
+      </article>
+    </section>
+
+    <section class="analytics-grid" aria-label="Threat analytics">
+      <article class="panel">
+        <div class="panel-head">
+          <div><h2>Top Affected Vendors</h2><p>Click a vendor to filter the feed</p></div>
+          <span class="panel-tag">TOP 8</span>
+        </div>
+        <div id="vendor-chart" class="vendor-chart"></div>
+      </article>
+      <article class="panel">
+        <div class="panel-head">
+          <div><h2>Threat Classification</h2><p>Ransomware-linked vs. other KEV entries</p></div>
+          <span class="panel-tag">SPLIT</span>
+        </div>
+        <div class="split-layout">
+          <div id="ransomware-donut" class="donut" role="button" tabindex="0" aria-label="Toggle ransomware-linked filter">
+            <div class="donut-hole"><strong id="donut-pct">--%</strong><span>Ransomware</span></div>
+          </div>
+          <div class="donut-legend">
+            <button type="button" class="legend-item" id="legend-ransomware" data-filter="known">
+              <span class="legend-swatch swatch-red"></span>
+              <span><strong>Ransomware-Linked</strong><small id="legend-ransomware-count">--</small></span>
+            </button>
+            <button type="button" class="legend-item" id="legend-other" data-filter="other">
+              <span class="legend-swatch swatch-cyan"></span>
+              <span><strong>Other KEV Threats</strong><small id="legend-other-count">--</small></span>
+            </button>
+            <p class="legend-hint">Click a segment to filter the feed.</p>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="panel controls-panel" aria-label="Search and filter threats">
+      <div class="filter-row">
+        <label class="field field-search">
+          <span class="field-label">Search intelligence</span>
+          <input id="search-input" type="search" placeholder="CVE ID, vendor, product, vulnerability name..." autocomplete="off">
+        </label>
+        <label class="field">
+          <span class="field-label">Vendor</span>
+          <select id="vendor-filter"><option value="all">All vendors</option></select>
+        </label>
+        <label class="field">
+          <span class="field-label">Ransomware status</span>
+          <select id="ransomware-filter">
+            <option value="all">All threats</option>
+            <option value="known">Known ransomware use</option>
+            <option value="other">Not linked / Unknown</option>
+          </select>
+        </label>
+        <label class="field">
+          <span class="field-label">Sort by</span>
+          <select id="sort-filter">
+            <option value="newest">Newest added</option>
+            <option value="due-soon">Due date (soonest)</option>
+            <option value="due-late">Due date (latest)</option>
+            <option value="vendor">Vendor (A&ndash;Z)</option>
+          </select>
+        </label>
+        <button type="button" id="reset-filters" class="btn btn-ghost">Reset</button>
+      </div>
+    </section>
+
+    <section id="threat-feed" class="feed-section" aria-labelledby="feed-title">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">EXPLOITED VULNERABILITY FEED</p>
+          <h2 id="feed-title">Active Threat Catalog</h2>
+        </div>
+        <span class="result-count" id="result-count">--</span>
+      </div>
+      <div id="threat-list" class="threat-grid" aria-live="polite"></div>
+      <div id="empty-state" class="empty-state" hidden>
+        <p>No threats match your current filters.</p>
+        <button type="button" id="empty-reset" class="btn btn-outline">Clear filters</button>
+      </div>
+      <div class="load-more-wrap">
+        <button type="button" id="load-more" class="btn btn-outline" hidden>Load more threats</button>
+      </div>
+    </section>
+
+    <section id="ntfy-panel" class="panel ntfy-panel" aria-labelledby="ntfy-title">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">PUSH NOTIFICATIONS</p>
+          <h2 id="ntfy-title">Live ntfy Test Panel</h2>
+          <p>Enter your private <a href="https://ntfy.sh/" target="_blank" rel="noopener noreferrer">ntfy.sh</a> topic and fire a sample alert to verify notifications on your phone right now.</p>
+        </div>
+        <span class="panel-tag panel-tag-green">INSTANT</span>
+      </div>
+      <form id="ntfy-form" class="ntfy-form" novalidate>
+        <label class="field field-topic">
+          <span class="field-label">ntfy topic name</span>
+          <div class="input-with-prefix">
+            <span class="input-prefix">ntfy.sh/</span>
+            <input id="ntfy-topic" type="text" placeholder="cyberwatch-my-secret-topic" autocomplete="off" spellcheck="false">
+          </div>
+        </label>
+        <button type="submit" id="ntfy-submit" class="btn btn-primary">Send Test Alert</button>
+      </form>
+      <p id="ntfy-status" class="ntfy-status" role="status" aria-live="polite">Use a long, random topic name so only you can subscribe to your alerts.</p>
+      <p class="ntfy-help">In the ntfy mobile app, tap <strong>+</strong> &rarr; pick a server (<code>ntfy.sh</code>) &rarr; subscribe to the same topic. GitHub Actions pushes to this topic automatically every 6 hours.</p>
+    </section>
+
+    <footer class="footer">
+      <p>CyberWatch &middot; Threat data from <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" target="_blank" rel="noopener noreferrer">CISA KEV</a> &middot; Vulnerability detail links via <a href="https://nvd.nist.gov/" target="_blank" rel="noopener noreferrer">NVD</a> &middot; Alerts via <a href="https://ntfy.sh/" target="_blank" rel="noopener noreferrer">ntfy.sh</a></p>
+      <p class="footer-note">Installable PWA &middot; Full offline mode with cached threat data &middot; Automated by GitHub Actions</p>
+    </footer>
+  </main>
+
+  <script src="data/threats-data.js" defer></script>
+  <script src="assets/js/app.js" defer></script>
+</body>
+</html>
